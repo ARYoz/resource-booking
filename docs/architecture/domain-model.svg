@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="360" viewBox="0 0 1120 360" role="img" aria-labelledby="title desc">
+  <title id="title">Resource Booking domain model</title>
+  <desc id="desc">Organizations own bookable resources. Users create bookings against those resources. Waitlists capture demand when a resource is occupied.</desc>
+  <rect width="1120" height="360" fill="#0f172a"/>
+  <text x="40" y="42" fill="#f8fafc" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">Domain model</text>
+  <text x="40" y="68" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="13">A resource is any asset that can be reserved for a time window and must not be double-booked.</text>
+
+  <rect x="40" y="120" width="220" height="150" rx="10" fill="#1e293b" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="150" y="158" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Organization</text>
+  <text x="150" y="186" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Clinic, school, venue</text>
+  <text x="150" y="208" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Tenant boundary</text>
+  <text x="150" y="238" text-anchor="middle" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="12">Planned</text>
+
+  <rect x="330" y="120" width="220" height="150" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="440" y="158" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Resource</text>
+  <text x="440" y="186" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Room, court, device</text>
+  <text x="440" y="208" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">id, name, type</text>
+  <text x="440" y="238" text-anchor="middle" fill="#38bdf8" font-family="Arial, Helvetica, sans-serif" font-size="12">Available now</text>
+
+  <rect x="620" y="120" width="220" height="150" rx="10" fill="#1e293b" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="730" y="158" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Booking</text>
+  <text x="730" y="186" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Resource + time window</text>
+  <text x="730" y="208" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Conflict prevention</text>
+  <text x="730" y="238" text-anchor="middle" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="12">Planned</text>
+
+  <rect x="910" y="120" width="170" height="150" rx="10" fill="#1e293b" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="995" y="158" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700">Waitlist</text>
+  <text x="995" y="186" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Queued demand</text>
+  <text x="995" y="208" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Auto-assignment</text>
+  <text x="995" y="238" text-anchor="middle" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="12">Planned</text>
+
+  <path d="M260 195 H330" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M550 195 H620" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M840 195 H910" stroke="#94a3b8" stroke-width="2"/>
+  <text x="295" y="186" text-anchor="middle" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="11">owns</text>
+  <text x="585" y="186" text-anchor="middle" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="11">reserved by</text>
+  <text x="875" y="186" text-anchor="middle" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="11">overflow</text>
+</svg>

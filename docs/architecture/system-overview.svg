@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="420" viewBox="0 0 1120 420" role="img" aria-labelledby="title desc">
+  <title id="title">Resource Booking system overview</title>
+  <desc id="desc">Current request flow from client through the Spring Boot API to the in-memory resource store, with planned platform services shown separately.</desc>
+  <rect width="1120" height="420" fill="#0f172a"/>
+  <text x="40" y="42" fill="#f8fafc" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">Resource Booking - system overview</text>
+  <text x="40" y="68" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="13">Current runtime path is solid. Planned platform services are outlined.</text>
+
+  <rect x="40" y="110" width="160" height="88" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="120" y="148" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">Client</text>
+  <text x="120" y="172" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">HTTP / JSON</text>
+
+  <rect x="280" y="110" width="200" height="88" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="380" y="148" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">Resource API</text>
+  <text x="380" y="172" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Spring Boot 4 / Java 21</text>
+
+  <rect x="560" y="110" width="200" height="88" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="660" y="148" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">Resource Service</text>
+  <text x="660" y="172" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Validation and CRUD rules</text>
+
+  <rect x="840" y="110" width="240" height="88" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="960" y="148" text-anchor="middle" fill="#e2e8f0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700">In-memory store</text>
+  <text x="960" y="172" text-anchor="middle" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="12">Current persistence model</text>
+
+  <path d="M200 154 H280" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M480 154 H560" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M760 154 H840" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="250" width="1040" height="130" rx="12" fill="#111827" stroke="#334155"/>
+  <text x="60" y="280" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700">Planned platform services</text>
+
+  <rect x="60" y="300" width="180" height="56" rx="8" fill="#0f172a" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="150" y="333" text-anchor="middle" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="13">PostgreSQL</text>
+
+  <rect x="260" y="300" width="180" height="56" rx="8" fill="#0f172a" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="350" y="333" text-anchor="middle" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="13">Redis</text>
+
+  <rect x="460" y="300" width="180" height="56" rx="8" fill="#0f172a" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="550" y="333" text-anchor="middle" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="13">Kafka</text>
+
+  <rect x="660" y="300" width="180" height="56" rx="8" fill="#0f172a" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="750" y="333" text-anchor="middle" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="13">React console</text>
+
+  <rect x="860" y="300" width="190" height="56" rx="8" fill="#0f172a" stroke="#64748b" stroke-dasharray="5 4"/>
+  <text x="955" y="333" text-anchor="middle" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="13">AWS runtime</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+</svg>
