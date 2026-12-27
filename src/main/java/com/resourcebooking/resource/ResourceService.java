@@ -1,60 +1,57 @@
 package com.resourcebooking.resource;
 
 import java.util.List;
-import java.util.ArrayList;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ResourceService {
 
-private final List<ResourceResponse> resources = new ArrayList<>();
-private long nextId = 1;
+    private final ResourceRepository resourceRepository;
+
+    public ResourceService(ResourceRepository resourceRepository) {
+        this.resourceRepository = resourceRepository;
+    }
 
     public List<ResourceResponse> list() {
-        return resources;
-        
+        return resourceRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     public ResourceResponse create(String name, String type) {
-        ResourceResponse resource = new ResourceResponse(nextId, name, type);
-        resources.add(resource);
-        nextId++;
-        return resource;
+        Resource saved = resourceRepository.save(new Resource(name, type));
+        return toResponse(saved);
     }
 
     public ResourceResponse getById(Long id) {
-    for (ResourceResponse resource : resources) {
-        if (resource.id().equals(id)) {
-            return resource;
-            }
-        }
-    return null;
+        return resourceRepository.findById(id)
+                .map(this::toResponse)
+                .orElse(null);
     }
 
     public ResourceResponse update(Long id, String name, String type) {
-    for (int i = 0; i < resources.size(); i++) {
-        ResourceResponse current = resources.get(i);
-        if (current.id().equals(id)) {
-            ResourceResponse updated = new ResourceResponse(id, name, type);
-            resources.set(i, updated);
-            return updated;
-        }
-    }
-    return null;
+        return resourceRepository.findById(id)
+                .map(resource -> {
+                    resource.setName(name);
+                    resource.setType(type);
+                    return toResponse(resourceRepository.save(resource));
+                })
+                .orElse(null);
     }
 
     public boolean delete(Long id) {
-    for (int i = 0; i < resources.size(); i++) {
-        if (resources.get(i).id().equals(id)) {
-            resources.remove(i);
-            return true;
+        if (!resourceRepository.existsById(id)) {
+            return false;
         }
+        resourceRepository.deleteById(id);
+        return true;
     }
-    return false;
-}
 
-public void clear() {
-    resources.clear();
-    nextId = 1;
+    public void clear() {
+        resourceRepository.deleteAll();
+    }
+
+    private ResourceResponse toResponse(Resource resource) {
+        return new ResourceResponse(resource.getId(), resource.getName(), resource.getType());
     }
 }

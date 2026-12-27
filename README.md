@@ -2,7 +2,7 @@
 
 Multi-tenant SaaS for reserving rooms, equipment, and facilities without double-booking.
 
-Clinics, schools, sports centers, and other organizations can use Resource Booking to publish bookable assets, accept reservations, and keep occupancy consistent when many users request the same resource at once. The current release ships the resource catalog API. Persistence, bookings, and tenant isolation are the next platform milestones.
+Clinics, schools, sports centers, and other organizations can use Resource Booking to publish bookable assets, accept reservations, and keep occupancy consistent when many users request the same resource at once. The current release ships a PostgreSQL-backed resource catalog and a booking API that rejects overlapping reservations. Tenant isolation is the next platform milestone.
 
 ![System overview](docs/architecture/system-overview.png)
 
@@ -19,6 +19,8 @@ A **resource** is any asset that can be reserved for a time window and must not 
 
 Inventory items that are consumed or sold, such as food stock, sit outside this model. Resource Booking is built around occupancy, not warehouse counts.
 
+A **booking** occupies one resource for a half-open time window. The start must be before the end. Two bookings conflict when each starts before the other ends. Adjacent windows, such as 10:00–11:00 and 11:00–12:00, are allowed.
+
 ### Platform capabilities
 
 | Capability | Status |
@@ -27,8 +29,8 @@ Inventory items that are consumed or sold, such as food stock, sit outside this 
 | Request validation and HTTP status contracts | Available |
 | Automated API tests | Available |
 | Health endpoint | Available |
-| PostgreSQL persistence | Planned |
-| Bookings with conflict prevention | Planned |
+| PostgreSQL persistence | Available |
+| Bookings with conflict prevention | Available |
 | Organization isolation / multi-tenancy | Planned |
 | Concurrent booking control for the same resource | Planned |
 | Authentication and role-based access | Planned |
@@ -38,24 +40,35 @@ Inventory items that are consumed or sold, such as food stock, sit outside this 
 
 ## Architecture
 
-The current service is a Spring Boot API with a clear controller / service split:
+The current service is a Spring Boot API with a controller / service / repository split:
 
-1. The client calls `/api/resources`.
+1. The client calls `/api/resources` or `/api/bookings`.
 2. The controller validates input and maps HTTP status codes.
-3. The service applies catalog rules and stores resources in memory.
-4. Actuator exposes process health at `/actuator/health`.
+3. The service applies catalog and occupancy rules.
+4. Spring Data JPA persists resources and bookings in PostgreSQL.
+5. Actuator exposes process health at `/actuator/health`.
 
-The target platform keeps this API boundary and adds durable storage, tenant isolation, booking transactions, and asynchronous notifications.
+The target platform keeps this API boundary and adds tenant isolation, booking transactions under concurrent load, and asynchronous notifications.
 
 ```text
 src/main/java/com/resourcebooking
 ├── ResourceBookingApplication.java
-└── resource
-    ├── ResourceController.java
-    ├── ResourceService.java
-    ├── ResourceResponse.java
-    ├── CreateResourceRequest.java
-    └── UpdateResourceRequest.java
+├── resource
+│   ├── Resource.java
+│   ├── ResourceRepository.java
+│   ├── ResourceController.java
+│   ├── ResourceService.java
+│   ├── ResourceResponse.java
+│   ├── CreateResourceRequest.java
+│   └── UpdateResourceRequest.java
+└── booking
+    ├── Booking.java
+    ├── BookingRepository.java
+    ├── BookingController.java
+    ├── BookingService.java
+    ├── BookingResponse.java
+    ├── CreateBookingRequest.java
+    └── BookingExceptionHandler.java
 ```
 
 ## Tech stack
@@ -63,22 +76,58 @@ src/main/java/com/resourcebooking
 | Layer | Current | Target |
 | --- | --- | --- |
 | API | Java 21, Spring Boot 4.2, Bean Validation | Same |
-| Persistence | In-memory catalog | PostgreSQL, Flyway |
+| Persistence | PostgreSQL 16, Spring Data JPA | PostgreSQL, Flyway |
 | Cache / coordination | — | Redis |
 | Messaging | — | Apache Kafka |
 | UI | — | React, TypeScript |
-| Runtime | Local JVM | Docker, AWS |
+| Runtime | Local JVM, Docker for PostgreSQL | Docker, AWS |
 | Quality | JUnit, MockMvc | Testcontainers, k6 |
 | Operations | Spring Actuator | Prometheus, Grafana |
 
 ## Requirements
 
 - Java 21
+- Docker
+- PostgreSQL 16 reachable at `localhost:5432`
 - macOS, Linux, or Windows with a terminal
 
 The repository includes the Maven Wrapper, so a separate Maven install is not required.
 
 ## Run locally
+
+Start PostgreSQL:
+
+```bash
+docker volume create resource-booking-pgdata
+docker run -d \
+  --name resource-booking-db \
+  --restart unless-stopped \
+  -e POSTGRES_USER=resourcebooking \
+  -e POSTGRES_PASSWORD=resourcebooking \
+  -e POSTGRES_DB=resourcebooking \
+  -p 5432:5432 \
+  -v resource-booking-pgdata:/var/lib/postgresql/data \
+  postgres:16
+```
+
+Create the schema once:
+
+```sql
+CREATE TABLE resource (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE booking (
+    id BIGSERIAL PRIMARY KEY,
+    resource_id BIGINT NOT NULL REFERENCES resource(id),
+    start_time TIMESTAMP NOT NULL,
+    end_time TIMESTAMP NOT NULL
+);
+```
+
+Then start the API:
 
 ```bash
 git clone https://github.com/ARYoz/resource-booking.git
@@ -86,7 +135,7 @@ cd resource-booking
 ./mvnw spring-boot:run
 ```
 
-The API starts on [http://localhost:8080](http://localhost:8080).
+The API starts on [http://localhost:8080](http://localhost:8080). Local connection settings live in `src/main/resources/application.properties`.
 
 Confirm the process is healthy:
 
@@ -104,6 +153,8 @@ On Windows, use `mvnw.cmd` instead of `./mvnw`.
 
 ## API
 
+### Resources
+
 Base path: `/api/resources`
 
 | Method | Path | Success | Failure |
@@ -114,7 +165,7 @@ Base path: `/api/resources`
 | `PUT` | `/api/resources/{id}` | `200` updated resource | `400` invalid body, `404` if missing |
 | `DELETE` | `/api/resources/{id}` | `204` no content | `404` if missing |
 
-### Create a resource
+#### Create a resource
 
 ```bash
 curl -i -X POST http://localhost:8080/api/resources \
@@ -126,19 +177,19 @@ curl -i -X POST http://localhost:8080/api/resources \
 {"id":1,"name":"Room A","type":"room"}
 ```
 
-### List resources
+#### List resources
 
 ```bash
 curl http://localhost:8080/api/resources
 ```
 
-### Get one resource
+#### Get one resource
 
 ```bash
 curl -i http://localhost:8080/api/resources/1
 ```
 
-### Update a resource
+#### Update a resource
 
 ```bash
 curl -i -X PUT http://localhost:8080/api/resources/1 \
@@ -146,26 +197,69 @@ curl -i -X PUT http://localhost:8080/api/resources/1 \
   -d '{"name":"Room B","type":"room"}'
 ```
 
-### Delete a resource
+#### Delete a resource
 
 ```bash
 curl -i -X DELETE http://localhost:8080/api/resources/1
 ```
 
-Catalog data is currently held in memory and resets when the process stops.
+### Bookings
+
+Base path: `/api/bookings`
+
+| Method | Path | Success | Failure |
+| --- | --- | --- | --- |
+| `GET` | `/api/bookings` | `200` list | — |
+| `GET` | `/api/bookings/{id}` | `200` booking | `404` if missing |
+| `POST` | `/api/bookings` | `201` created booking | `400` invalid window or body, `404` if the resource is missing, `409` if the resource is already booked |
+| `DELETE` | `/api/bookings/{id}` | `204` no content | `404` if missing |
+
+#### Create a booking
+
+```bash
+curl -i -X POST http://localhost:8080/api/bookings \
+  -H "Content-Type: application/json" \
+  -d '{"resourceId":1,"startTime":"2026-12-28T10:00:00","endTime":"2026-12-28T11:00:00"}'
+```
+
+```json
+{"id":1,"resourceId":1,"startTime":"2026-12-28T10:00:00","endTime":"2026-12-28T11:00:00"}
+```
+
+A second request for the same resource and overlapping window returns `409 Conflict`.
+
+#### List bookings
+
+```bash
+curl http://localhost:8080/api/bookings
+```
+
+#### Get one booking
+
+```bash
+curl -i http://localhost:8080/api/bookings/1
+```
+
+#### Cancel a booking
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/bookings/1
+```
+
+Catalog and booking data persist in PostgreSQL across process restarts.
 
 ## Tests
+
+Tests run against the local PostgreSQL database and clear catalog rows between cases.
 
 ```bash
 ./mvnw test
 ```
 
-The suite covers successful catalog operations, missing resources, and rejected blank names.
+The suite covers catalog operations, missing resources, rejected blank names, booking creation, booking listing, booking lookup, booking cancellation, invalid time windows, missing resources, overlapping reservations, adjacent bookings, and zero-length windows.
 
 ## Roadmap
 
-1. Persist resources in PostgreSQL.
-2. Add bookings and reject overlapping reservations.
-3. Isolate data by organization.
-4. Make concurrent booking of the same resource safe under load.
-5. Add authentication, waitlists, notifications, and reporting.
+1. Isolate data by organization.
+2. Make concurrent booking of the same resource safe under load.
+3. Add authentication, waitlists, notifications, and reporting.
