@@ -1,5 +1,7 @@
 package com.resourcebooking.booking;
 
+import com.resourcebooking.organization.Organization;
+import com.resourcebooking.organization.OrganizationRepository;
 import com.resourcebooking.resource.ResourceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,13 +30,18 @@ class BookingControllerTest {
     @Autowired
     private BookingRepository bookingRepository;
 
+    @Autowired
+    private OrganizationRepository organizationRepository;
+
     private Long resourceId;
 
     @BeforeEach
     void setUp() {
         bookingRepository.deleteAll();
         resourceService.clear();
-        resourceId = resourceService.create("Room A", "room").id();
+        organizationRepository.deleteAll();
+        Long organizationId = organizationRepository.save(new Organization("North Clinic")).getId();
+        resourceId = resourceService.create(organizationId, "Room A", "room").id();
     }
 
     @Test

@@ -37,7 +37,7 @@ public ResponseEntity<ResourceResponse> getById(@PathVariable Long id) {
 
 @PostMapping
 public ResponseEntity<ResourceResponse> create(@Valid @RequestBody CreateResourceRequest request) {
-    ResourceResponse created = resourceService.create(request.name(), request.type());
+    ResourceResponse created = resourceService.create(request.organizationId(), request.name(), request.type());
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
 }
 

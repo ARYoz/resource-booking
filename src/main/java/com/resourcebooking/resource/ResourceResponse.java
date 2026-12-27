@@ -1,4 +1,4 @@
 package com.resourcebooking.resource;
 
-public record ResourceResponse(Long id, String name, String type) {
+public record ResourceResponse(Long id, Long organizationId, String name, String type) {
 }

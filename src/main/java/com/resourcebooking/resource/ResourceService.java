@@ -2,14 +2,19 @@ package com.resourcebooking.resource;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
+import com.resourcebooking.organization.Organization;
+import com.resourcebooking.organization.OrganizationRepository;
 
 @Service
 public class ResourceService {
 
     private final ResourceRepository resourceRepository;
+    private final OrganizationRepository organizationRepository;
 
-    public ResourceService(ResourceRepository resourceRepository) {
+
+    public ResourceService(ResourceRepository resourceRepository, OrganizationRepository organizationRepository) {
         this.resourceRepository = resourceRepository;
+        this.organizationRepository = organizationRepository;
     }
 
     public List<ResourceResponse> list() {
@@ -18,8 +23,11 @@ public class ResourceService {
                 .toList();
     }
 
-    public ResourceResponse create(String name, String type) {
-        Resource saved = resourceRepository.save(new Resource(name, type));
+    public ResourceResponse create(Long organizationId, String name, String type) {
+        Organization organization = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+                
+        Resource saved = resourceRepository.save(new Resource(name, type, organization));
         return toResponse(saved);
     }
 
@@ -52,6 +60,14 @@ public class ResourceService {
     }
 
     private ResourceResponse toResponse(Resource resource) {
-        return new ResourceResponse(resource.getId(), resource.getName(), resource.getType());
+        return new ResourceResponse(resource.getId(),resource.getOrganization().getId(), resource.getName(), resource.getType());
     }
+    public List<ResourceResponse> listByOrganization(Long organizationId) {
+    if (!organizationRepository.existsById(organizationId)) {
+        throw new IllegalArgumentException("Organization not found");
+    }
+
+    return resourceRepository.findByOrganization_Id(organizationId).stream()
+            .map(this::toResponse)
+            .toList();}
 }
