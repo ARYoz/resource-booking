@@ -8,8 +8,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class BookingExceptionHandler {
 
-    @ExceptionHandler(IllegalArgumentException.class)
+@ExceptionHandler(IllegalArgumentException.class)
 public ResponseEntity<String> handleBadRequest(IllegalArgumentException ex) {
+    if ("Invalid email or password".equals(ex.getMessage())) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
+    }
     if ("Resource not found".equals(ex.getMessage())
             || "Organization not found".equals(ex.getMessage())) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
