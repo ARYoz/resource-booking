@@ -17,8 +17,8 @@ public class BookingService {
         this.resourceRepository = resourceRepository;
     }
 
-    public Booking create(Long resourceId, LocalDateTime startTime, LocalDateTime endTime) {
-        Resource resource = resourceRepository.findById(resourceId)
+    public Booking create(Long resourceId, Long organizationId, LocalDateTime startTime, LocalDateTime endTime) {
+        Resource resource = resourceRepository.findByIdAndOrganization_Id(resourceId, organizationId)
                 .orElseThrow(() -> new IllegalArgumentException("Resource not found"));
 
         Booking booking = new Booking(resource, startTime, endTime);
@@ -35,8 +35,8 @@ public class BookingService {
         return bookingRepository.save(booking);
     }
 
-    public java.util.List<BookingResponse> list() {
-    return bookingRepository.findAll().stream()
+    public java.util.List<BookingResponse> list(Long organizationId) {
+    return bookingRepository.findByResource_Organization_Id(organizationId).stream()
             .map(booking -> new BookingResponse(
                     booking.getId(),
                     booking.getResource().getId(),
@@ -46,8 +46,8 @@ public class BookingService {
             .toList();
             }
 
-    public BookingResponse getById(Long id) {
-    return bookingRepository.findById(id)
+    public BookingResponse getById(Long id, Long organizationId) {
+    return bookingRepository.findByIdAndResource_Organization_Id(id, organizationId)
             .map(booking -> new BookingResponse(
                     booking.getId(),
                     booking.getResource().getId(),
@@ -56,10 +56,11 @@ public class BookingService {
             ))
             .orElse(null);}
 
-    public boolean delete(Long id) {
-    if (!bookingRepository.existsById(id)) {
-        return false;
-    }
-    bookingRepository.deleteById(id);
-    return true;}
+    public boolean delete(Long id, Long organizationId) {
+    return bookingRepository.findByIdAndResource_Organization_Id(id, organizationId)
+            .map(booking -> {
+                bookingRepository.delete(booking);
+                return true;
+            })
+            .orElse(false);}
 }

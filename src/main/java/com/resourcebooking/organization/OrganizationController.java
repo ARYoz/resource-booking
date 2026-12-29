@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 import com.resourcebooking.resource.ResourceResponse;
 import com.resourcebooking.resource.ResourceService;
+import com.resourcebooking.auth.CurrentUser;
 
 @RestController
 @RequestMapping("/api/organizations")
@@ -19,17 +20,21 @@ public class OrganizationController {
 
     private final OrganizationService organizationService;
     private final ResourceService resourceService;
+    private final CurrentUser currentUser;
 
 
-    public OrganizationController(OrganizationService organizationService, ResourceService resourceService) {
+
+    public OrganizationController(OrganizationService organizationService, ResourceService resourceService, CurrentUser currentUser) {
         this.organizationService = organizationService;
         this.resourceService = resourceService;
+        this.currentUser = currentUser;
     }
 
     @GetMapping
-    public List<OrganizationResponse> list() {
-        return organizationService.list();
-    }
+public List<OrganizationResponse> list() {
+    OrganizationResponse organization = organizationService.getById(currentUser.organizationId());
+    return List.of(organization);
+}
 
     @PostMapping
     public ResponseEntity<OrganizationResponse> create(
@@ -38,16 +43,22 @@ public class OrganizationController {
         OrganizationResponse created = organizationService.create(request.name());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
+@GetMapping("/{id}")
+public ResponseEntity<OrganizationResponse> getById(@PathVariable Long id) {
+    if (!id.equals(currentUser.organizationId())) {
+        return ResponseEntity.notFound().build();
+    }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<OrganizationResponse> getById(@PathVariable Long id) {
     OrganizationResponse organization = organizationService.getById(id);
     if (organization == null) {
         return ResponseEntity.notFound().build();
     }
-    return ResponseEntity.ok(organization);}
-
-    @GetMapping("/{id}/resources")
-    public List<ResourceResponse> listResources(@PathVariable Long id) {
-    return resourceService.listByOrganization(id);}
+    return ResponseEntity.ok(organization);
+}
+@GetMapping("/{id}/resources")
+public ResponseEntity<List<ResourceResponse>> listResources(@PathVariable Long id) {
+    if (!id.equals(currentUser.organizationId())) {
+        return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(resourceService.listByOrganization(id));}
 }

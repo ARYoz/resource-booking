@@ -41,8 +41,7 @@ class BookingControllerTest {
         resourceService.clear();
         organizationRepository.deleteAll();
         Long organizationId = organizationRepository.save(new Organization("North Clinic")).getId();
-        resourceId = resourceService.create(organizationId, "Room A", "room").id();
-    }
+        resourceId = resourceService.create(organizationId, organizationId, "Room A", "room").id();    }
 
     @Test
     void createReturnsCreatedBooking() throws Exception {

@@ -23,22 +23,26 @@ public class ResourceService {
                 .toList();
     }
 
-    public ResourceResponse create(Long organizationId, String name, String type) {
-        Organization organization = organizationRepository.findById(organizationId)
-                .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
-                
-        Resource saved = resourceRepository.save(new Resource(name, type, organization));
-        return toResponse(saved);
+   public ResourceResponse create(Long currentOrganizationId, Long requestedOrganizationId, String name, String type) {
+    if (!currentOrganizationId.equals(requestedOrganizationId)) {
+        throw new IllegalArgumentException("Organization mismatch");
     }
 
-    public ResourceResponse getById(Long id) {
-        return resourceRepository.findById(id)
+    Organization organization = organizationRepository.findById(currentOrganizationId)
+            .orElseThrow(() -> new IllegalArgumentException("Organization not found"));
+
+    Resource saved = resourceRepository.save(new Resource(name, type, organization));
+    return toResponse(saved);
+}
+
+    public ResourceResponse getById(Long id, Long organizationId) {
+        return resourceRepository.findByIdAndOrganization_Id(id, organizationId)
                 .map(this::toResponse)
                 .orElse(null);
     }
 
-    public ResourceResponse update(Long id, String name, String type) {
-        return resourceRepository.findById(id)
+    public ResourceResponse update(Long id,Long organizationId, String name, String type) {
+        return resourceRepository.findByIdAndOrganization_Id(id, organizationId)
                 .map(resource -> {
                     resource.setName(name);
                     resource.setType(type);
@@ -47,13 +51,15 @@ public class ResourceService {
                 .orElse(null);
     }
 
-    public boolean delete(Long id) {
-        if (!resourceRepository.existsById(id)) {
-            return false;
-        }
-        resourceRepository.deleteById(id);
-        return true;
-    }
+   
+public boolean delete(Long id, Long organizationId) {
+    return resourceRepository.findByIdAndOrganization_Id(id, organizationId)
+            .map(resource -> {
+                resourceRepository.delete(resource);
+                return true;
+            })
+            .orElse(false);
+}
 
     public void clear() {
         resourceRepository.deleteAll();

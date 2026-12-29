@@ -10,4 +10,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             LocalDateTime endTime,
             LocalDateTime startTime
     );
+    java.util.List<Booking> findByResource_Organization_Id(Long organizationId);
+
+java.util.Optional<Booking> findByIdAndResource_Organization_Id(Long id, Long organizationId);
 }
